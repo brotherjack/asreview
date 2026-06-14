@@ -699,3 +699,21 @@ def test_fix_old_v2_decision_changes_triggers_work(tmpdir):
         assert len(changes) == 2
         assert changes.iloc[1]["record_id"] == 0
         assert changes.iloc[1]["label"] == 1  # old label preserved by trigger
+
+
+def test_last_ranking_record_ids_roundtrip(db):
+    record_ids = pd.array([5, 4, 3, 2, 1], dtype="Int64")
+
+    db.add_last_ranking(
+        record_ids,
+        "nb",
+        "max",
+        "balanced",
+        "tfidf",
+        2,
+    )
+
+    ranking = db.get_last_ranking_table()
+
+    assert ranking["record_id"].tolist() == [5, 4, 3, 2, 1]
+    assert str(ranking["record_id"].dtype) == "Int64"
