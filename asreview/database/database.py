@@ -4,6 +4,7 @@ import time
 from functools import cached_property
 
 import pandas as pd
+import numpy as np
 
 from asreview.data.record import Record
 from asreview.database.store import DataStore
@@ -373,7 +374,13 @@ class Database:
         columns = list(RANKING_TABLE_COLUMNS_PANDAS_DTYPES)
         # itertuples yields native Python types (avoids numpy adapter issues with
         # sqlite3) and the explicit column order guarantees value alignment.
-        rows = list(df[columns].itertuples(index=False, name=None))
+        rows = [
+            tuple(
+                int(v) if isinstance(v, np.integer) else v
+                for v in row
+            )
+            for row in df[columns].itertuples(index=False, name=None)
+        ]
 
         col_list = ", ".join(columns)
         placeholders = ", ".join(["?"] * len(columns))
